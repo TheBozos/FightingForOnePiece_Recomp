@@ -1,3 +1,5 @@
+<img src="docs/branding/ffop_banner.png" alt="Fighting for One Piece, native PC port by The Bozos" width="100%">
+
 <div align="center">
 
 # FightingForOnePiece_Recomp
