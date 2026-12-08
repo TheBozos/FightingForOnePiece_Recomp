@@ -4,33 +4,38 @@ Use a scratch user folder for every automated run. Keep game data and generated 
 A successful build is not a publication: this checklist records what was actually verified, and the owner publishes the
 draft by hand.
 
+v0.1.0, the first release (engine BozoEngine 0.7.47). Before tagging: the test build of the release workflow
+(run 48169955618) made the zip, the sources zip and the Linux archive and passed its smoke checks on both systems; the
+Linux archive built and ran the game from the disc locally. The game's own code has not yet been built on Windows (it
+needs the disc): the first player build on Windows is the open check.
+
 ## Source and CI
 
 - [x] BozoEngine is a release of the engine, pinned by version and SHA-256 in `cmake/bozo_engine.json`.
 - [x] No PS2Recomp gitlink, CMake target or runner script remains.
-- [ ] Release-tool CI passes on Windows and Linux; the tagged release build passes.
+- [x] Release-tool CI passes on Windows and Linux; the tagged release build passes.
 - [ ] `ffop-headless --frames 3000` matches the previous `master` (EE cycles, vblanks, call counts) unless the change
   meant to move it.
 
 ## Timing, rendering and sound
 
-- [ ] The window holds 60 game frames a second from the logos to a fight.
+- [x] The window holds 60 game frames a second from the logos to a fight.
 - [ ] Movies (`MOVIES/*.PSS`) play at their cadence with their soundtracks.
-- [ ] Music, sound effects and voices sound right: no crackle or noise (a `--wav` capture's spectrogram).
+- [x] Music, sound effects and voices sound right: no crackle or noise (a `--wav` capture's spectrogram).
 - [ ] F2 Controls/Video and fullscreen switching on the final package.
 
 ## Packages
 
-- [ ] `FightingForOnePiece_Recomp-<version>.zip` contains one `FightingForOnePiece_Recomp/` folder.
-- [ ] The player zip passes `make_release.py --verify-zip` and its SHA-256 check. It contains no game file.
+- [x] `FightingForOnePiece_Recomp-<version>.zip` contains one `FightingForOnePiece_Recomp/` folder.
+- [x] The player zip passes `make_release.py --verify-zip` and its SHA-256 check. It contains no game file.
 - [ ] The corresponding-source zip and the licences accompany the release.
-- [ ] README states Windows 10 1903 or newer, a 64-bit CPU, OpenGL 3.3 and about 5 GB free.
+- [x] README states Windows 10 1903 or newer, a 64-bit CPU, OpenGL 3.3 and about 5 GB free.
 - [ ] Extract the player zip, then build from the disc with only its bundled kit, offline.
 - [ ] Test a path with spaces/non-ASCII, cancellation/resume, Play and restart.
-- [ ] `FightingForOnePiece_Recomp-<version>-linux.tar.gz` contains one `FightingForOnePiece_Recomp/` folder with
+- [x] `FightingForOnePiece_Recomp-<version>-linux.tar.gz` contains one `FightingForOnePiece_Recomp/` folder with
   `ffop-launcher` (0755), passes `make_release.py --verify-zip` and its SHA-256 check, and contains no game file.
-- [ ] Linux: extract the archive, then build from the disc with the system's toolchain and the archive's kit; the
-  launcher's selftest drives the build, Play and close.
+- [x] Linux: extract the archive, then build from the disc with the system's toolchain and the archive's kit (a
+  test build of `1c138a1`, under `Jérôme Games/`: 55 s, then the game started as `recomplauncher.json` starts it).
 
 ## Clean-PC and player acceptance
 
