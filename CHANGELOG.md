@@ -5,6 +5,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); ver
 
 ## [Unreleased]
 
+## [0.1.0] - 2026-12-08
+
 ### Added
 - The first release: Fighting for One Piece (Japan, SLPS-25545) as a native PC game on BozoEngine, built on the
   player's PC from their own disc. Windows gets a zip with the launcher (`FFOP Launcher.exe`), the code and a build kit
@@ -21,3 +23,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); ver
   render scale and texture upscaling.
 - Saves, settings and logs are in `%APPDATA%\FightingForOnePiece_Recomp` on Windows and
   `~/.local/share/fightingforonepiece_recomp` on Linux.
+
+### Known limits
+- The first build on Windows is the first time the game's code meets the kit's compiler there: the release workflow
+  checks the kit and the launcher, but it cannot build the game without a disc. Report a failed **Prepare the game**
+  with the launcher's log.
+- A replay of a fight against the CPU can part from the recorded fight: the game never seeds its random generator, and
+  Recording's character select draws a number Replay's path does not. A fight between two pads replays hit for hit.
