@@ -36,8 +36,8 @@ int main(int argc, char **argv)
 {
     bozo::app::Identity identity;
     identity.title = "Fighting for One Piece";
-    identity.folder = "FFOP_Recomp";
-    identity.xdgFolder = "ffop_recomp";
+    identity.folder = "FightingForOnePiece_Recomp";
+    identity.xdgFolder = "fightingforonepiece_recomp";
     identity.bootElf = "SLPS_255.45";
     identity.dataFolder = "game";
     bozo::app::setIdentity(identity);
