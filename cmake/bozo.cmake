@@ -4,6 +4,8 @@
 #   cmake -S . -B build/bozo -G Ninja -DFFOP_ELF=<SLPS_255.45> [-DBOZO_ENGINE_DIR=<BozoEngine>]
 #         [-DFFOP_SYMBOL_MAP=<ffop_symbols.txt>]
 #
+# Cross build for Windows from Linux: cmake/mingw-cross.cmake (the command is at its top).
+#
 # Targets: ffop-headless (no window, BozoEngine's free host); with -DFFOP_WINDOW=ON, ffop (the game in a window).
 
 option(FFOP_WINDOW "Build ffop, the game in a window (BozoEngine's bozo_app: SDL3, OpenGL 3.3)" OFF)
@@ -43,6 +45,18 @@ if(NOT CMAKE_BUILD_TYPE)
     set(CMAKE_BUILD_TYPE Release)
 endif()
 
+set(FFOP_HOST_TOOLS "" CACHE PATH "A cross build: the folder with bozo-externals and bozo-recomp built for this machine")
+if(CMAKE_CROSSCOMPILING)
+    if(NOT FFOP_HOST_TOOLS)
+        message(FATAL_ERROR "FFOP: a cross build needs FFOP_HOST_TOOLS (bozo-externals and bozo-recomp built for this machine)")
+    endif()
+    set(ffop_externals_tool "${FFOP_HOST_TOOLS}/bozo-externals")
+    set(ffop_recomp_tool "${FFOP_HOST_TOOLS}/bozo-recomp")
+else()
+    set(ffop_externals_tool bozo-externals)
+    set(ffop_recomp_tool bozo-recomp)
+endif()
+
 set(BOZO_TMB_ELF "" CACHE FILEPATH "" FORCE)
 set(BOZO_APP ${FFOP_WINDOW} CACHE BOOL "" FORCE)
 add_subdirectory("${BOZO_ENGINE_DIR}" bozo)
@@ -62,8 +76,8 @@ add_custom_command(
     COMMENT "Listing FFOP's overrides")
 add_custom_command(
     OUTPUT ${externals}
-    COMMAND bozo-externals ${FFOP_ELF} ${externals} --overrides ${overrides_list} --symbols ${FFOP_SYMBOL_MAP}
-    DEPENDS bozo-externals ${overrides_list} ${FFOP_SYMBOL_MAP} ${FFOP_ELF}
+    COMMAND ${ffop_externals_tool} ${FFOP_ELF} ${externals} --overrides ${overrides_list} --symbols ${FFOP_SYMBOL_MAP}
+    DEPENDS ${ffop_externals_tool} ${overrides_list} ${FFOP_SYMBOL_MAP} ${FFOP_ELF}
     COMMENT "Writing the externals list")
 
 set(gen_files ${gen_dir}/ffop_functions.h ${gen_dir}/ffop_table.cpp)
@@ -81,9 +95,9 @@ foreach(i RANGE ${last})
 endforeach()
 add_custom_command(
     OUTPUT ${gen_files}
-    COMMAND bozo-recomp ${FFOP_ELF} ${gen_dir} --prefix ffop --files ${FFOP_GEN_FILES} --no-comments --overrides-take-jumps --externals ${externals}
+    COMMAND ${ffop_recomp_tool} ${FFOP_ELF} ${gen_dir} --prefix ffop --files ${FFOP_GEN_FILES} --no-comments --overrides-take-jumps --externals ${externals}
             --symbols ${FFOP_SYMBOL_MAP}
-    DEPENDS bozo-recomp ${externals} ${FFOP_ELF} ${FFOP_SYMBOL_MAP}
+    DEPENDS ${ffop_recomp_tool} ${externals} ${FFOP_ELF} ${FFOP_SYMBOL_MAP}
     COMMENT "Recompiling FFOP")
 add_custom_target(ffop_recompile DEPENDS ${gen_files})
 add_library(ffop_generated OBJECT ${gen_files})
@@ -132,13 +146,35 @@ target_include_directories(ffop_runtime PUBLIC "${CMAKE_SOURCE_DIR}/runtime" ${g
 target_link_libraries(ffop_runtime PUBLIC bozo_port bozo_render bozo_libs bozo_runtime_core)
 add_dependencies(ffop_runtime ffop_generated)
 
+if(WIN32)
+    enable_language(RC)
+    set_source_files_properties("${CMAKE_SOURCE_DIR}/bozo/app/utf8.rc" PROPERTIES
+        OBJECT_DEPENDS "${CMAKE_SOURCE_DIR}/bozo/app/ffop.manifest;${CMAKE_SOURCE_DIR}/bozo/app/ffop.ico")
+endif()
+function(ffop_static_link target)
+    if(MINGW)
+        target_link_options(${target} PRIVATE -static -Wl,--stack,268435456)
+    endif()
+    if(WIN32)
+        target_sources(${target} PRIVATE "${CMAKE_SOURCE_DIR}/bozo/app/utf8.rc")
+    endif()
+endfunction()
+
 add_executable(ffop-headless bozo/ffop_headless.cpp)
 target_link_libraries(ffop-headless PRIVATE ffop_runtime ffop_generated ffop_iop bozo_host)
 target_compile_definitions(ffop-headless PRIVATE BOZO_RUN_DEFAULT_ELF="${FFOP_ELF}"
     FFOP_DEFAULT_SYMBOL_MAP="${FFOP_SYMBOL_MAP}")
+ffop_static_link(ffop-headless)
 
 if(FFOP_WINDOW)
     add_executable(ffop bozo/ffop_window.cpp)
     target_link_libraries(ffop PRIVATE ffop_runtime ffop_generated ffop_iop bozo_host bozo_app)
     target_compile_definitions(ffop PRIVATE BOZO_RUN_DEFAULT_ELF="${FFOP_ELF}" FFOP_DEFAULT_SYMBOL_MAP="${FFOP_SYMBOL_MAP}")
+    ffop_static_link(ffop)
+    if(WIN32)
+        option(FFOP_GUI_SUBSYSTEM "ffop.exe without a console window (a player's build)" OFF)
+        if(FFOP_GUI_SUBSYSTEM)
+            set_target_properties(ffop PROPERTIES WIN32_EXECUTABLE ON)
+        endif()
+    endif()
 endif()
