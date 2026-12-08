@@ -25,6 +25,7 @@ namespace ffop::frame
         void frameWait(uint8_t *rdram, R5900Context *ctx, Runtime *runtime)
         {
             ffop::draw2d::present();
+            ffop::movies::frameEnd();
             g_pacer.setCap(kFramesPerSecond);
             g_pacer.setPaced(bozo::port::realTime(runtime));
             g_pacer.frameEnd();

@@ -7,6 +7,7 @@
 #include "bozo/render/renderer.h"
 
 #include <algorithm>
+#include <atomic>
 #include <cstdint>
 #include <cstring>
 #include <iterator>
@@ -29,8 +30,11 @@ namespace ffop::movies
         // bozo:native kTimer
         constexpr uint32_t kTimer[] = {0x001B81A4u, 0x001B81B0u, 0x001B8484u, 0x001B84A0u, 0x001B84E4u, 0x001B84E8u};
 
+        constexpr uint32_t kStaleFrames = 8;
+
         uint64_t g_timerStart = 0;
         uint64_t g_version = 0;
+        std::atomic<uint32_t> g_framesSincePicture{kStaleFrames};
 
         void picture(uint32_t, uint32_t width, uint32_t height, const uint8_t *rgba)
         {
@@ -50,6 +54,7 @@ namespace ffop::movies
             screen.height = static_cast<float>(height);
             bozo::render::Renderer::instance().setBackdrop(std::move(texture), screen, 0.0f, 0.0f, screen.width,
                                                            screen.height, true);
+            g_framesSincePicture.store(0, std::memory_order_release);
         }
 
         uint32_t lines(Runtime *runtime)
@@ -90,6 +95,12 @@ namespace ffop::movies
         default:
             return std::find(std::begin(kTimer), std::end(kTimer), pc) != std::end(kTimer);
         }
+    }
+
+    void frameEnd()
+    {
+        if (g_framesSincePicture.fetch_add(1, std::memory_order_acq_rel) + 1 == kStaleFrames)
+            bozo::render::Renderer::instance().clearBackdrop();
     }
 
     void install(bozo::port::Registry &runtime)

@@ -39,6 +39,8 @@ namespace ffop::movies
 {
     // The player's T0 accesses answered natively (true when `pc` is one).
     bool instruction(R5900Context *ctx, Runtime *runtime, uint32_t pc);
+    // A game frame's end: the movie picture under the frame is dropped once the pictures have stopped coming.
+    void frameEnd();
     void install(bozo::port::Registry &runtime);
 }
 
