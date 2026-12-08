@@ -5,6 +5,11 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); ver
 
 ## [Unreleased]
 
+### Fixed
+- After a movie skipped with START, pale boxes no longer show behind the title's logo and text and behind the
+  fight HUD.
+- The movies and their sound play at their own speed; they ran twice as fast.
+
 ## [0.1.0] - 2026-12-08
 
 ### Added
