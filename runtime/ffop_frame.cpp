@@ -2,6 +2,7 @@
 
 #include "ffop_functions.h"
 
+#include "bozo/app/frame_pacer.h"
 #include "bozo/ee/kernel.h"
 
 #include <cstdint>
@@ -17,9 +18,16 @@ namespace ffop::frame
         // bozo:native kMeter
         constexpr uint32_t kMeter[] = {0x001A8410u, 0x001A845Cu};
 
+        constexpr uint32_t kFramesPerSecond = 60;
+
+        bozo::app::FramePacer g_pacer;
+
         void frameWait(uint8_t *rdram, R5900Context *ctx, Runtime *runtime)
         {
             ffop::draw2d::present();
+            g_pacer.setCap(kFramesPerSecond);
+            g_pacer.setPaced(bozo::port::realTime(runtime));
+            g_pacer.frameEnd();
             bozo::port::frameEnd(runtime, ctx);
             func_0x19e718(rdram, ctx, runtime);
         }
