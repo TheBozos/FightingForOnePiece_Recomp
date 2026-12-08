@@ -143,9 +143,25 @@ To move to another release, change both in that file. To build on a local engine
 
 ## Build and run
 
+One command turns your disc into a game folder: it checks the disc, reads the files the build needs, recompiles and
+compiles the game, and stages it with the disc image.
+
 ```bash
 git clone https://github.com/TheBozos/FightingForOnePiece_Recomp.git
 cd FightingForOnePiece_Recomp
+python3 scripts/ffop_build.py --disc "/path/to/Fighting for One Piece (Japan).iso" --out ~/ffop
+~/ffop/FFOP/play_ffop.sh
+```
+
+`--game <dir>` stages the game somewhere else than `<out>/FFOP`, `--check` only checks the disc, and `--redo <step>`
+runs a step again (`--help` lists the rest). Each step prints a `PROGRESS`, `SKIP`, `DONE` or `ERROR` line for a launcher;
+the tools' output goes to `<out>/logs/`. A step an earlier run finished with the same inputs is skipped. On Linux the
+build first names the packages it lacks. `python3 -m unittest discover -s tests` runs the build and update scripts'
+tests (no game data needed).
+
+By hand:
+
+```bash
 scripts/extract_iso.sh "/path/to/Fighting for One Piece (Japan).iso"   # disc files -> game/
 cmake -S . -B build/bozo -G Ninja -DFFOP_ELF="$PWD/game/SLPS_255.45"
 cmake --build build/bozo --target ffop-headless
@@ -184,7 +200,8 @@ the ELF (`-DFFOP_IRX_DIR` names another folder). `scripts/dis.sh` disassembles t
 | `runtime/` | FFOP's overrides: the frame boundary, the CD mode setter, the sound modules' wiring |
 | `tools/` | The override list, the sound modules' image list and the symbol map's reference helper |
 | `launcher/` | The player's launcher (`FFOP Launcher.exe`, `ffop-launcher`): SDL3 and Dear ImGui, its own CMake project |
-| `scripts/` | Disc extraction; disassembly and IRX helpers |
+| `scripts/` | The one-command build (`ffop_build.py`) and the release updater (`apply_update.py`); disc extraction; disassembly and IRX helpers |
+| `tests/` | The build and update scripts' tests |
 | `docs/screenshots/` | Pictures of the first port |
 | `RECOMP_NOTES.md` | How the first port, on PS2Recomp, was brought up: its fixes and findings |
 | `game/`, `build/` | Ignored by git: disc files, builds |
