@@ -28,6 +28,43 @@ Not an emulator: the game's own MIPS R5900 code, rebuilt as a native program, wi
 > |---|---|
 > | `SLPS_255.45` | `e445f2af578e3780bcd7f59cf57c57b491f3c747` |
 
+## For players
+
+You build the game yourself, on your PC, from **your own disc**: nothing of the game is in the download. The
+[releases](https://github.com/TheBozos/FightingForOnePiece_Recomp/releases/latest) have a Windows zip and a Linux
+archive.
+
+**Windows.** `FightingForOnePiece_Recomp-<version>.zip` holds `FFOP Launcher.exe`, our code with BozoEngine's, and the
+build kit (compiler, CMake, Ninja, a static FFmpeg, Python). Unzip it outside `Program Files`, start the launcher, pick
+your `SLPS-25545` disc image (`.iso`, or `.bin` with its `.cue`), click **Prepare the game**, then **Play**. Requires
+Windows 10 1903 or newer, a 64-bit CPU and OpenGL 3.3.
+
+**Linux.** `FightingForOnePiece_Recomp-<version>-linux.tar.gz` holds `ffop-launcher`, the same code and the SDL3 and
+Dear ImGui sources; the compiler, Python and FFmpeg are your system's. The build needs GCC, CMake 3.21+, Ninja,
+pkg-config, Python 3 and the development files of FFmpeg (`libavcodec`, `libavutil`), X11 or Wayland, OpenGL and
+PipeWire, PulseAudio or ALSA. Extract it anywhere and run `FightingForOnePiece_Recomp/ffop-launcher`; the disc picker
+uses your desktop's file dialog (xdg-desktop-portal) or zenity.
+
+The launcher checks your disc (the boot ELF's SHA-1), runs `scripts/ffop_build.py` with its progress on screen, and
+starts the game. Stopping a build is safe: **Prepare the game** continues from there. At start it asks GitHub for the
+latest release (the setting turns that off); **Update** downloads it, checks its SHA-256, installs it over the release
+folder and restarts, and the next **Play** rebuilds only what changed. Its settings tab writes the game's `video.ini`
+(window mode, size, texture upscaling); in the game, F2 opens the settings window. Saves, settings and logs live in
+`%APPDATA%\FightingForOnePiece_Recomp` on Windows and `~/.local/share/fightingforonepiece_recomp` on Linux
+(`PS2X_USER_DIR` moves them). The launcher speaks English and French.
+
+The launcher builds on its own, with SDL3 and Dear ImGui fetched by CMake:
+
+```bash
+cmake -S launcher -B build/launcher -G Ninja -DLAUNCHER_VERSION=0.0.0-test -DLAUNCHER_COMMIT=$(git rev-parse HEAD)
+cmake --build build/launcher        # build/launcher/ffop-launcher (FFOP Launcher.exe on Windows)
+build/launcher/ffop-launcher --version
+```
+
+`--self-check <file> [--report <path>]` checks a release folder without opening a window: its parts, the changelog's
+section for the version, and the disc check of `<file>` (any file that is not a disc is refused through the build
+script). `--release <dir>` points the launcher at another release folder.
+
 ## Status
 
 **Playable route on BozoEngine, window untested.** The first port ran on PS2Recomp (the pictures above, and
@@ -146,6 +183,7 @@ the ELF (`-DFFOP_IRX_DIR` names another folder). `scripts/dis.sh` disassembles t
 | `recomp/` | The symbol map of the stripped ELF and its reviewed names |
 | `runtime/` | FFOP's overrides: the frame boundary, the CD mode setter, the sound modules' wiring |
 | `tools/` | The override list, the sound modules' image list and the symbol map's reference helper |
+| `launcher/` | The player's launcher (`FFOP Launcher.exe`, `ffop-launcher`): SDL3 and Dear ImGui, its own CMake project |
 | `scripts/` | Disc extraction; disassembly and IRX helpers |
 | `docs/screenshots/` | Pictures of the first port |
 | `RECOMP_NOTES.md` | How the first port, on PS2Recomp, was brought up: its fixes and findings |
