@@ -99,8 +99,9 @@ To move to another release, change both in that file. To build on a local engine
 
 ## Requirements
 
-- Linux (developed on Arch)
-- CMake 3.21+, Ninja, Clang with C++20, Python 3, and bsdtar (libarchive) to extract the disc
+- Linux (developed on Arch) or Windows (MSYS2 UCRT64's GCC)
+- CMake 3.21+, Ninja, GCC or Clang with C++20, Python 3, and bsdtar (libarchive) to extract the disc
+- On Windows, GCC only: Clang's `__builtin_longjmp` on Win64 breaks the engine's stops (`cmake/mingw-cross.cmake`)
 - Your own copy of `SLPS-25545` as a disc image (the extracted ELF is checked against the hash above)
 
 ## Build and run
@@ -114,7 +115,9 @@ cmake --build build/bozo --target ffop-headless
 build/bozo/ffop-headless --iso "/path/to/Fighting for One Piece (Japan).iso" --frames 3000 --print
 ```
 
-For the window, configure with `-DFFOP_WINDOW=ON` and build the `ffop` target. It takes `--iso`, `--pad-script` and
+For the window, configure with `-DFFOP_WINDOW=ON` and build the `ffop` target. On Windows, `-DFFOP_GUI_SUBSYSTEM=ON`
+builds it without a console window; a cross build from Linux takes `--toolchain cmake/mingw-cross.cmake` and
+`-DFFOP_HOST_TOOLS=<folder with this machine's bozo-externals and bozo-recomp>`. It takes `--iso`, `--pad-script` and
 `--capture-dir` / `--capture-frames`.
 
 The run prints what the game logs and why it stopped. `--wav file` writes the mixer's output, `--profile` adds the library calls by name and the device
