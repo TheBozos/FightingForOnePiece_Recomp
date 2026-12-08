@@ -4,19 +4,19 @@
 
 # FightingForOnePiece_Recomp
 
-**A native Linux port of *Fighting for One Piece* (NTSC-J, `SLPS-25545`), made by statically recompiling the game's PlayStation 2 code to C++.**<br>
+**A native PC port (Windows, Linux) of *Fighting for One Piece* (NTSC-J, `SLPS-25545`), made by statically recompiling the game's PlayStation 2 code to C++.**<br>
 Not an emulator: the game's own MIPS R5900 code, rebuilt as a native program, with Sony's libraries answered natively.
 
-![Platform](https://img.shields.io/badge/platform-Linux-1b8cff)
-![Compiler](https://img.shields.io/badge/compiler-Clang-1b8cff)
+![Platform](https://img.shields.io/badge/platform-Windows%20%7C%20Linux-1b8cff)
+![Compiler](https://img.shields.io/badge/compiler-GCC%20%7C%20Clang-1b8cff)
 ![Based on](https://img.shields.io/badge/based%20on-BozoEngine-17a35b)
-![Status](https://img.shields.io/badge/status-bring--up-c0392b)
+![Status](https://img.shields.io/badge/status-playable-17a35b)
 
 <img src="docs/screenshots/fight.jpg" width="49%"> <img src="docs/screenshots/title_screen.jpg" width="49%">
 <img src="docs/screenshots/main_menu.jpg" width="49%"> <img src="docs/screenshots/character_select.jpg" width="49%">
 <img src="docs/screenshots/fight_intro.jpg" width="49%"> <img src="docs/screenshots/special_move.jpg" width="49%">
 
-<sub>Captured from the first port on PS2Recomp, which reached the fights. The BozoEngine port does not draw yet.</sub>
+<sub>Captured from the first port on PS2Recomp. The BozoEngine port draws the same screens natively.</sub>
 
 </div>
 
@@ -32,18 +32,22 @@ Not an emulator: the game's own MIPS R5900 code, rebuilt as a native program, wi
 
 You build the game yourself, on your PC, from **your own disc**: nothing of the game is in the download. The
 [releases](https://github.com/TheBozos/FightingForOnePiece_Recomp/releases/latest) have a Windows zip and a Linux
-archive.
+archive. You need a disc image of the Japanese release, `SLPS-25545` (`.iso`, or `.bin` with its `.cue`), the game's
+only one.
 
 **Windows.** `FightingForOnePiece_Recomp-<version>.zip` holds `FFOP Launcher.exe`, our code with BozoEngine's, and the
-build kit (compiler, CMake, Ninja, a static FFmpeg, Python). Unzip it outside `Program Files`, start the launcher, pick
-your `SLPS-25545` disc image (`.iso`, or `.bin` with its `.cue`), click **Prepare the game**, then **Play**. Requires
-Windows 10 1903 or newer, a 64-bit CPU and OpenGL 3.3.
+build kit (compiler, CMake, Ninja, a static FFmpeg for the movies, Python). Unzip it outside `Program Files` with about
+5 GB free, start the launcher, pick your disc image, click **Prepare the game** (once: it recompiles the game's code
+and its sound modules, then compiles `ffop`), then **Play**. Requires Windows 10 1903 or newer, a 64-bit CPU and
+OpenGL 3.3.
 
 **Linux.** `FightingForOnePiece_Recomp-<version>-linux.tar.gz` holds `ffop-launcher`, the same code and the SDL3 and
 Dear ImGui sources; the compiler, Python and FFmpeg are your system's. The build needs GCC, CMake 3.21+, Ninja,
-pkg-config, Python 3 and the development files of FFmpeg (`libavcodec`, `libavutil`), X11 or Wayland, OpenGL and
-PipeWire, PulseAudio or ALSA. Extract it anywhere and run `FightingForOnePiece_Recomp/ffop-launcher`; the disc picker
-uses your desktop's file dialog (xdg-desktop-portal) or zenity.
+pkg-config, Python 3 and the development files of FFmpeg (`libavcodec`, `libavutil`), X11 (with its extensions) or
+Wayland, OpenGL and PipeWire, PulseAudio or ALSA; **Prepare the game** names the packages to install for Debian,
+Ubuntu, Fedora, Arch and openSUSE when one is missing. Extract it anywhere with about 5 GB free and run
+`FightingForOnePiece_Recomp/ffop-launcher`; the disc picker uses your desktop's file dialog (xdg-desktop-portal) or
+zenity.
 
 The launcher checks your disc (the boot ELF's SHA-1), runs `scripts/ffop_build.py` with its progress on screen, and
 starts the game. Stopping a build is safe: **Prepare the game** continues from there. At start it asks GitHub for the
@@ -65,17 +69,52 @@ build/launcher/ffop-launcher --version
 section for the version, and the disc check of `<file>` (any file that is not a disc is refused through the build
 script). `--release <dir>` points the launcher at another release folder.
 
+From a clone instead:
+
+```bash
+git clone https://github.com/TheBozos/FightingForOnePiece_Recomp.git
+cd FightingForOnePiece_Recomp
+python3 scripts/ffop_build.py --disc "/path/to/Fighting for One Piece (Japan).iso" --out ~/ffop-build
+```
+
+`ffop_build.py` checks the disc (the boot ELF's SHA-1), extracts what the build reads (`SLPS_255.45` and the nine sound
+modules in `MODULES/`), builds BozoEngine's recompiler, generates the code, compiles `ffop` and stages a game folder:
+`ffop`, the ELF, `ffop_symbols.txt`, `disc.iso` (the movies and the game's data are read from it) and `play_ffop.sh`
+(`Play FFOP.cmd` on Windows). Each step is skipped when its inputs did not change; `--check` only checks a disc.
+
+**RecompLauncher.** Releases carry a [`recomplauncher.json`](recomplauncher.json), so
+[RecompLauncher](https://recomplauncher.com) can install FightingForOnePiece_Recomp, check your disc, prepare the game
+with the same build, show the video settings (display mode, frame rate, render scale, texture upscaling) and back up the
+memory cards. A game set up there keeps its saves, settings and logs in its own `recompdata` folder: copy `mc0` and
+`mc1` across to bring saves from the launcher.
+
+| Key | |
+|---|---|
+| F2 | Settings: controls, video |
+| F3 | Frame rate overlay |
+| F11, Alt+Enter | Full screen |
+
+A controller is used when one is connected, otherwise the keyboard; both are rebound in the settings window and kept
+in `input.ini`.
+
+### Saves, settings and logs
+
+| | Linux | Windows |
+|---|---|---|
+| User folder | `$XDG_DATA_HOME/fightingforonepiece_recomp` (`~/.local/share/fightingforonepiece_recomp`) | `%APPDATA%\FightingForOnePiece_Recomp` |
+
+It holds the memory cards (`mc0/`, `mc1/`), `input.ini`, `video.ini` and the logs.
+
 ## Status
 
-**Playable route on BozoEngine, window untested.** The first port ran on PS2Recomp (the pictures above, and
+**Playable on BozoEngine, in a window.** The first port ran on PS2Recomp (the pictures above, and
 [RECOMP_NOTES.md](RECOMP_NOTES.md)). On BozoEngine there is no emulation: no GS, VIF or VU1 model, only native code.
 The game boots, plays the logo and opening movies, and draws the title, the menus, character select, the VS screen and
 the fights (stage, fighters with their ink outlines, hit effects, HUD) natively, with music, sound effects and voices.
 Fighting Mode, VS Fight (against the CPU or a second pad), Training and Option run on the eight stages, with the pause
 menu, the Continue screen, the results and the memory card's saves and loads. Gamble (the bet, five fights, the payout
 and the ending), Recording (a fight against the CPU or a second pad, saved to the card) and Replay (that fight loaded
-and played back) run too. The headless runs are checked by rendering their draw lists in software. The window build
-has not been run yet.
+and played back) run too. The headless runs are checked by rendering their draw lists in software.
 
 | Milestone | |
 |---|:---:|
@@ -89,7 +128,8 @@ has not been run yet.
 | Text library: the memory card messages | ✅ |
 | Modes: Fighting, VS Fight, Training, Option; pause menu, Continue, results, memory card | ✅ |
 | Modes: Gamble, Recording, Replay; the ending | ✅ |
-| The game in a window (`-DFFOP_WINDOW=ON`) | 🔧 |
+| The game in a window (`-DFFOP_WINDOW=ON`), held to 60 frames a second | ✅ |
+| Releases: the launcher, the build kit, Windows and Linux downloads | ✅ |
 
 ✅ works · 🔧 in progress
 
