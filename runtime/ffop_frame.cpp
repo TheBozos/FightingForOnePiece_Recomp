@@ -5,6 +5,7 @@
 #include "bozo/app/frame_pacer.h"
 #include "bozo/ee/kernel.h"
 
+#include <algorithm>
 #include <cstdint>
 
 namespace ffop::frame
@@ -21,12 +22,16 @@ namespace ffop::frame
         constexpr uint32_t kFramesPerSecond = 60;
 
         bozo::app::FramePacer g_pacer;
+        uint64_t g_lastVblank = 0;
 
         void frameWait(uint8_t *rdram, R5900Context *ctx, Runtime *runtime)
         {
             ffop::draw2d::present();
             ffop::movies::frameEnd();
-            g_pacer.setCap(kFramesPerSecond);
+            const uint64_t vblank = bozo::port::vblankCount(runtime);
+            const uint64_t fields = std::clamp<uint64_t>(vblank - g_lastVblank, 1u, 4u);
+            g_lastVblank = vblank;
+            g_pacer.setCap(kFramesPerSecond / static_cast<uint32_t>(fields));
             g_pacer.setPaced(bozo::port::realTime(runtime));
             g_pacer.frameEnd();
             bozo::port::frameEnd(runtime, ctx);
