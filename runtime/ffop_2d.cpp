@@ -107,16 +107,15 @@ namespace ffop::draw2d
         // The texels of one tile as the GS reads them after the game's upload: the tile's bytes are a PSMCT32 rectangle
         // written at BP 0, BW 1, read back in the image's own format.
         void decodeTile(const uint8_t *src, uint32_t psm, uint32_t tw, uint32_t th, uint32_t ox, uint32_t oy,
-                        packs::TextureRecord &out)
+                        uint32_t stride, std::vector<uint8_t> &out)
         {
-            const uint32_t stride = out.width;
             if (psm == 0x00 || psm == 0x01)
             {
                 const uint32_t bpp = psm == 0x00 ? 4u : 3u;
                 for (uint32_t y = 0; y < th; ++y)
                     for (uint32_t x = 0; x < tw; ++x)
                     {
-                        uint8_t *d = &out.texels[((oy + y) * stride + ox + x) * 4u];
+                        uint8_t *d = &out[((oy + y) * stride + ox + x) * 4u];
                         const uint8_t *s = src + (y * tw + x) * bpp;
                         d[0] = s[0];
                         d[1] = s[1];
@@ -141,13 +140,13 @@ namespace ffop::draw2d
                 {
                     const size_t at = (oy + y) * stride + ox + x;
                     if (psm == 0x02)
-                        std::memcpy(&out.texels[at * 2u], &page[gs::ct16(x, y)], 2);
+                        std::memcpy(&out[at * 2u], &page[gs::ct16(x, y)], 2);
                     else if (psm == 0x13)
-                        out.texels[at] = page[gs::t8(x, y)];
+                        out[at] = page[gs::t8(x, y)];
                     else
                     {
                         const uint32_t nibble = gs::t4(x, y);
-                        out.texels[at] = (page[nibble >> 1] >> ((nibble & 1u) * 4u)) & 0xFu;
+                        out[at] = (page[nibble >> 1] >> ((nibble & 1u) * 4u)) & 0xFu;
                     }
                 }
         }
@@ -193,18 +192,19 @@ namespace ffop::draw2d
             record.psm = im.psm == 0x01 ? 0x00u : im.psm;
             record.width = width;
             record.height = height;
-            record.texels.assign(size_t(width) * height * (indexed ? 1u : im.psm == 0x02 ? 2u : 4u), 0);
+            std::vector<uint8_t> texels(size_t(width) * height * (indexed ? 1u : im.psm == 0x02 ? 2u : 4u), 0);
             uint32_t at = im.pixels;
             for (uint32_t ty = 0; ty < height; ty += tile.height)
                 for (uint32_t tx = 0; tx < width; tx += tile.width)
                 {
                     const uint32_t tw = std::min(width - tx, tile.width), th = std::min(height - ty, tile.height);
-                    decodeTile(g.at(at), im.psm, tw, th, tx, ty, record);
+                    decodeTile(g.at(at), im.psm, tw, th, tx, ty, width, texels);
                     at += tileBytes(im.psm, tw, th);
                 }
             if (im.psm == 0x01)
-                for (size_t i = 3; i < record.texels.size(); i += 4)
-                    record.texels[i] = static_cast<uint8_t>(kTexa);
+                for (size_t i = 3; i < texels.size(); i += 4)
+                    texels[i] = static_cast<uint8_t>(kTexa);
+            record.texels = std::move(texels);
             uint32_t colours[256] = {};
             if (indexed)
                 palette(g, im, colours);

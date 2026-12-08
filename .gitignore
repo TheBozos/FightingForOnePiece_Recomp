@@ -30,3 +30,6 @@ recomp/ghidra/
 *.log
 runs/
 imgui.ini
+/BozoEngine/
+/.BozoEngine-unpack/
+__pycache__/

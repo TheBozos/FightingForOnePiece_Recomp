@@ -235,18 +235,20 @@ namespace ffop::draw3d
             const size_t count = size_t(up.width) * up.height;
             if (psm == packs::PSMT4)
             {
-                record.texels.resize(count);
+                std::vector<uint8_t> texels(count);
                 for (size_t i = 0; i < count; ++i)
-                    record.texels[i] = (up.bytes[i >> 1] >> ((i & 1u) * 4u)) & 0xFu;
+                    texels[i] = (up.bytes[i >> 1] >> ((i & 1u) * 4u)) & 0xFu;
+                record.texels = std::move(texels);
             }
             else if (psm == packs::PSMCT24)
             {
-                record.texels.resize(count * 4u);
+                std::vector<uint8_t> texels(count * 4u);
                 for (size_t i = 0; i < count; ++i)
                 {
-                    std::memcpy(&record.texels[i * 4u], &up.bytes[i * 3u], 3);
-                    record.texels[i * 4u + 3u] = static_cast<uint8_t>(kTexa);
+                    std::memcpy(&texels[i * 4u], &up.bytes[i * 3u], 3);
+                    texels[i * 4u + 3u] = static_cast<uint8_t>(kTexa);
                 }
+                record.texels = std::move(texels);
             }
             else
                 record.texels = up.bytes;

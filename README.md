@@ -91,8 +91,11 @@ disc IRX ──► BozoEngine tools/native_irx ───────────
     bank uploads;
   - the sound modules' wiring.
 
-The engine is the `BozoEngine/` git submodule: [TheBozos/BozoEngine](https://github.com/TheBozos/BozoEngine). Fixes made
-for this port that are not specific to the game go there.
+The engine is a [BozoEngine release](https://github.com/TheBozos/BozoEngine/releases): `cmake/bozo_engine.json` pins its
+version and SHA-256, and configuring fetches it into `BozoEngine/` (or `cmake -P cmake/bozo_engine_fetch.cmake` alone).
+To move to another release, change both in that file. To build on a local engine checkout, pass
+`-DBOZO_ENGINE_DIR=<checkout>`. Fixes made for this port that are not specific to the game go to
+[TheBozos/BozoEngine](https://github.com/TheBozos/BozoEngine).
 
 ## Requirements
 
@@ -103,7 +106,7 @@ for this port that are not specific to the game go there.
 ## Build and run
 
 ```bash
-git clone --recurse-submodules https://github.com/TheBozos/FightingForOnePiece_Recomp.git
+git clone https://github.com/TheBozos/FightingForOnePiece_Recomp.git
 cd FightingForOnePiece_Recomp
 scripts/extract_iso.sh "/path/to/Fighting for One Piece (Japan).iso"   # disc files -> game/
 cmake -S . -B build/bozo -G Ninja -DFFOP_ELF="$PWD/game/SLPS_255.45"
@@ -134,7 +137,7 @@ the ELF (`-DFFOP_IRX_DIR` names another folder). `scripts/dis.sh` disassembles t
 
 | Path | Contents |
 |---|---|
-| `BozoEngine/` | The recompiler and native runtime (git submodule, TheBozos/BozoEngine) |
+| `BozoEngine/` | The recompiler and native runtime: the pinned release, fetched when configuring (not in git) |
 | `CMakeLists.txt`, `cmake/` | Recompile the ELF and the sound modules, and build `ffop-headless` |
 | `bozo/` | The headless runner |
 | `recomp/` | The symbol map of the stripped ELF and its reviewed names |

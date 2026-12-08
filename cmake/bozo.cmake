@@ -7,9 +7,11 @@
 # Targets: ffop-headless (no window, BozoEngine's free host); with -DFFOP_WINDOW=ON, ffop (the game in a window).
 
 option(FFOP_WINDOW "Build ffop, the game in a window (BozoEngine's bozo_app: SDL3, OpenGL 3.3)" OFF)
-set(BOZO_ENGINE_DIR "" CACHE PATH "BozoEngine's source tree (default: the BozoEngine submodule)")
-if(NOT BOZO_ENGINE_DIR AND EXISTS "${CMAKE_SOURCE_DIR}/BozoEngine/CMakeLists.txt")
-    set(BOZO_ENGINE_DIR "${CMAKE_SOURCE_DIR}/BozoEngine" CACHE PATH "BozoEngine's source tree (default: the BozoEngine submodule)" FORCE)
+set(BOZO_ENGINE_DIR "" CACHE PATH "BozoEngine's source tree (default: the release cmake/bozo_engine.json pins, in BozoEngine/)")
+if(NOT BOZO_ENGINE_DIR OR BOZO_ENGINE_DIR STREQUAL "${CMAKE_SOURCE_DIR}/BozoEngine")
+    include("${CMAKE_CURRENT_LIST_DIR}/bozo_engine_fetch.cmake")
+    set(BOZO_ENGINE_DIR "${bozo_engine_tree}")
+    set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${CMAKE_CURRENT_LIST_DIR}/bozo_engine.json")
 endif()
 set(FFOP_ELF "" CACHE FILEPATH "FFOP's executable (SLPS_255.45), extracted from the disc")
 set(FFOP_SYMBOL_MAP "${CMAKE_SOURCE_DIR}/recomp/ffop_symbols.txt" CACHE FILEPATH
