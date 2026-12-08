@@ -5,6 +5,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); ver
 
 ## [Unreleased]
 
+## [0.1.1] - 2026-12-09
+
 ### Fixed
 - After a movie skipped with START, pale boxes no longer show behind the title's logo and text and behind the
   fight HUD.

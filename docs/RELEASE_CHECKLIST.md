@@ -4,6 +4,11 @@ Use a scratch user folder for every automated run. Keep game data and generated 
 A successful build is not a publication: this checklist records what was actually verified, and the owner publishes the
 draft by hand.
 
+v0.1.1 (engine BozoEngine 0.7.47) fixes what a side-by-side run against PCSX2 (scph10000, software renderer) found:
+pale boxes behind the title and HUD after a skipped movie, and the movies playing at twice their speed. On the same
+route the title, menus, character and stage select, VS screen and a Training fight (Luffy vs Zoro, Party's Bar) match
+PCSX2's screens; the opening movie's sound and the character select music match its level and spectrum within 1 dB.
+
 v0.1.0, the first release (engine BozoEngine 0.7.47). Before tagging: the test build of the release workflow
 (run 48169955618) made the zip, the sources zip and the Linux archive and passed its smoke checks on both systems; the
 Linux archive built and ran the game from the disc locally. The game's own code has not yet been built on Windows (it
