@@ -1,5 +1,5 @@
 // ffop: Fighting for One Piece on BozoEngine in a window, on the host's clock. The game's data is the staged folder's
-// SLPS_255.45 and disc.iso unless --elf and --iso say otherwise.
+// SLPS_255.45, ffop_symbols.txt and disc.iso unless --elf and --iso say otherwise.
 //
 //   ffop [--iso image] [--elf SLPS_255.45] [--card-dir dir] [--width w --height h] [--fullscreen] [--no-vsync]
 //       [--render-scale s] [--capture-dir dir] [--capture-frames n,n,...] [--quit-after n] [--pad-script [n=]file]...
@@ -139,6 +139,11 @@ int main(int argc, char **argv)
             return 2;
         }
         opt.elf = found.string();
+    }
+    {
+        const std::filesystem::path staged = std::filesystem::path(opt.elf).parent_path() / "ffop_symbols.txt";
+        if (std::filesystem::is_regular_file(staged, ec))
+            opt.symbolMap = staged.string();
     }
     if (opt.cardDir.empty() && !bozo::app::userDirectory().empty())
         opt.cardDir = bozo::app::userDirectory().string();
