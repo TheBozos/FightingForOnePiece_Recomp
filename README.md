@@ -16,7 +16,7 @@ Not an emulator: the game's own MIPS R5900 code, rebuilt as a native program, wi
 <img src="docs/screenshots/main_menu.jpg" width="49%"> <img src="docs/screenshots/character_select.jpg" width="49%">
 <img src="docs/screenshots/fight_intro.jpg" width="49%"> <img src="docs/screenshots/special_move.jpg" width="49%">
 
-<sub>Captured from the first port on PS2Recomp. The BozoEngine port draws the same screens natively.</sub>
+<sub>Captured from the BozoEngine port in its window: Training Mode, Luffy against Zoro.</sub>
 
 </div>
 
@@ -107,8 +107,8 @@ It holds the memory cards (`mc0/`, `mc1/`), `input.ini`, `video.ini` and the log
 
 ## Status
 
-**Playable on BozoEngine, in a window.** The first port ran on PS2Recomp (the pictures above, and
-[RECOMP_NOTES.md](RECOMP_NOTES.md)). On BozoEngine there is no emulation: no GS, VIF or VU1 model, only native code.
+**Playable on BozoEngine, in a window.** The first port ran on PS2Recomp ([RECOMP_NOTES.md](RECOMP_NOTES.md)). On
+BozoEngine there is no emulation: no GS, VIF or VU1 model, only native code.
 The game boots, plays the logo and opening movies, and draws the title, the menus, character select, the VS screen and
 the fights (stage, fighters with their ink outlines, hit effects, HUD) natively, with music, sound effects and voices.
 Fighting Mode, VS Fight (against the CPU or a second pad), Training and Option run on the eight stages, with the pause
@@ -242,7 +242,7 @@ the ELF (`-DFFOP_IRX_DIR` names another folder). `scripts/dis.sh` disassembles t
 | `launcher/` | The player's launcher (`FFOP Launcher.exe`, `ffop-launcher`): SDL3 and Dear ImGui, its own CMake project |
 | `scripts/` | The one-command build (`ffop_build.py`) and the release updater (`apply_update.py`); disc extraction; disassembly and IRX helpers |
 | `tests/` | The build and update scripts' tests |
-| `docs/screenshots/` | Pictures of the first port |
+| `docs/screenshots/` | Pictures of the BozoEngine port |
 | `RECOMP_NOTES.md` | How the first port, on PS2Recomp, was brought up: its fixes and findings |
 | `game/`, `build/` | Ignored by git: disc files, builds |
 
