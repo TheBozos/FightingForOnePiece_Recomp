@@ -28,6 +28,7 @@ namespace ffop::frame
         {
             ffop::draw2d::present();
             ffop::movies::frameEnd();
+            ffop::cheats::frame(rdram);
             const uint64_t vblank = bozo::port::vblankCount(runtime);
             const uint64_t fields = std::clamp<uint64_t>(vblank - g_lastVblank, 1u, 4u);
             g_lastVblank = vblank;
