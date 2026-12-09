@@ -5,6 +5,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); ver
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-09
+
 ### Added
 - **Cheats** in a new Cheats tab of the settings window (F2), all off by default and never saved: the computer's
   fighters do nothing, and by side (1P, 2P) infinite health and one-hit KO. `FFOP_NO_AI=1`, `FFOP_INFINITE_HEALTH` and
