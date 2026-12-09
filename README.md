@@ -90,12 +90,19 @@ memory cards. A game set up there keeps its saves, settings and logs in its own 
 
 | Key | |
 |---|---|
-| F2 | Settings: controls, video |
+| F2 | Settings: controls, video, cheats |
 | F3 | Frame rate overlay |
 | F11, Alt+Enter | Full screen |
 
 A controller is used when one is connected, otherwise the keyboard; both are rebound in the settings window and kept
 in `input.ini`.
+
+**Cheats** (all off by default, never saved): the Cheats tab (F2) switches them during a fight, and these variables
+turn them on at launch (`ffop-headless` too). **The computer's fighters do nothing** (`FFOP_NO_AI=1`): a fighter the
+computer plays gets no buttons, so it stands without attacking or guarding. **Infinite health** and **One-hit KO** are
+by side, 1P and 2P (`FFOP_INFINITE_HEALTH` and `FFOP_ONE_HIT_KO`: `1`, `2` or `12`, any other value but `0` both):
+infinite health means the hits take nothing from the bar; with one-hit KO the first hit empties it.
+`FFOP_CHEATS_LOG=1` logs each hit's damage and the health left (`[ffop:cheats]`).
 
 ### Saves, settings and logs
 
