@@ -4,6 +4,11 @@ Use a scratch user folder for every automated run. Keep game data and generated 
 A successful build is not a publication: this checklist records what was actually verified, and the owner publishes the
 draft by hand.
 
+v0.2.0 (engine BozoEngine 0.7.47) adds the cheats (Cheats tab in F2, `FFOP_NO_AI`, `FFOP_INFINITE_HEALTH`,
+`FFOP_ONE_HIT_KO`). Checked headless on Fighting Mode (Luffy vs Sanji, pad script): without cheats both sides lose
+health, `FFOP_NO_AI=1` leaves 1P unhit, `FFOP_INFINITE_HEALTH=12` keeps both at 800 and `FFOP_ONE_HIT_KO=1` empties 1P
+on the first hit; in the window, `FFOP_ONE_HIT_KO=2` gave K.O and "1P Win" on the first hit.
+
 v0.1.1 (engine BozoEngine 0.7.47) fixes what a side-by-side run against PCSX2 (scph10000, software renderer) found:
 pale boxes behind the title and HUD after a skipped movie, and the movies playing at twice their speed. On the same
 route the title, menus, character and stage select, VS screen and a Training fight (Luffy vs Zoro, Party's Bar) match
