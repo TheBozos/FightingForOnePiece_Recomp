@@ -28,6 +28,7 @@ namespace
         ffop::draw2d::installText(runtime);
         ffop::draw3d::install(runtime);
         ffop::vu0::install(runtime);
+        ffop::cheats::install(runtime);
     }
 }
 

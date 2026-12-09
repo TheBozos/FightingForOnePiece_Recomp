@@ -44,6 +44,29 @@ namespace ffop::movies
     void install(bozo::port::Registry &runtime);
 }
 
+// Cheats (ffop_cheats.cpp), by side of the fight (bit 0 the 1P side, bit 1 the 2P side): read on the game's thread, set from
+// any thread (the settings window's Cheats tab).
+namespace ffop::cheats
+{
+    constexpr uint32_t kSides = 2u, kAllSides = 3u;
+    void install(bozo::port::Registry &runtime);
+    // A game frame's end: the health the tab shows.
+    void frame(uint8_t *rdram);
+    // The computer's fighters do nothing (FFOP_NO_AI=1).
+    bool noAi();
+    void setNoAi(bool on);
+    // Those sides take no damage (FFOP_INFINITE_HEALTH=1, 2 or 12).
+    uint32_t infiniteHealth();
+    void setInfiniteHealth(uint32_t sides);
+    // Those sides lose the round to their first hit (FFOP_ONE_HIT_KO=1, 2 or 12).
+    uint32_t oneHitKo();
+    void setOneHitKo(uint32_t sides);
+    // As the last frame end found them: a side's health (< 0 outside a fight) and its full bar, whether the computer plays it.
+    int32_t health(uint32_t side);
+    int32_t fullHealth(uint32_t side);
+    bool computerSide(uint32_t side);
+}
+
 namespace ffop::graphics
 {
     struct DispEnv

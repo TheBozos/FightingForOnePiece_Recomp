@@ -6,6 +6,7 @@
 //       [--print] [--no-sound] [--audio-latency ms] [--audio-stats] [--wav file]
 #include "ffop_audio.h"
 #include "ffop_functions.h"
+#include "ffop_settings.h"
 
 #include "bozo/app/app.h"
 #include "bozo/app/audio_device.h"
@@ -206,6 +207,7 @@ int main(int argc, char **argv)
         };
 
     bozo::render::Renderer::instance().setEnabled(true);
+    ffop::settings::installCheats();
 
     bozo::app::Game game;
     game.run = [&]
