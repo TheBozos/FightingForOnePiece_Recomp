@@ -167,7 +167,7 @@ target_compile_definitions(ffop-headless PRIVATE BOZO_RUN_DEFAULT_ELF="${FFOP_EL
 ffop_static_link(ffop-headless)
 
 if(FFOP_WINDOW)
-    add_executable(ffop bozo/ffop_window.cpp)
+    add_executable(ffop bozo/ffop_window.cpp bozo/ffop_cheats_tab.cpp)
     target_link_libraries(ffop PRIVATE ffop_runtime ffop_generated ffop_iop bozo_host bozo_app)
     target_compile_definitions(ffop PRIVATE BOZO_RUN_DEFAULT_ELF="${FFOP_ELF}" FFOP_DEFAULT_SYMBOL_MAP="${FFOP_SYMBOL_MAP}")
     ffop_static_link(ffop)
