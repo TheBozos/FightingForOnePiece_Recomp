@@ -12,11 +12,11 @@ Not an emulator: the game's own MIPS R5900 code, rebuilt as a native program, wi
 ![Based on](https://img.shields.io/badge/based%20on-BozoEngine-17a35b)
 ![Status](https://img.shields.io/badge/status-playable-17a35b)
 
-<img src="docs/screenshots/fight.jpg" width="49%"> <img src="docs/screenshots/title_screen.jpg" width="49%">
-<img src="docs/screenshots/main_menu.jpg" width="49%"> <img src="docs/screenshots/character_select.jpg" width="49%">
-<img src="docs/screenshots/fight_intro.jpg" width="49%"> <img src="docs/screenshots/special_move.jpg" width="49%">
+<img src="docs/screenshots/gum_gum_pistol.jpg" width="49%" alt="Luffy lands a two-hit combo on Sanji aboard the ship"> <img src="docs/screenshots/vs_smoker.jpg" width="49%" alt="Luffy faces Smoker at the start of a round">
+<img src="docs/screenshots/title_screen.jpg" width="49%" alt="Fighting for One Piece title screen"> <img src="docs/screenshots/character_select.jpg" width="49%" alt="Luffy and Zoro on the character selection screen">
+<img src="docs/screenshots/fight.jpg" width="49%" alt="Luffy punches Zoro in Training Mode"> <img src="docs/screenshots/special_move.jpg" width="49%" alt="Zoro surrounded by red hit effects in Training Mode">
 
-<sub>Captured from the BozoEngine port in its window: Training Mode, Luffy against Zoro.</sub>
+<sub>Fighting for One Piece on BozoEngine. The bottom row shows Training Mode.</sub>
 
 </div>
 
@@ -75,6 +75,7 @@ From a clone instead:
 git clone https://github.com/TheBozos/FightingForOnePiece_Recomp.git
 cd FightingForOnePiece_Recomp
 python3 scripts/ffop_build.py --disc "/path/to/Fighting for One Piece (Japan).iso" --out ~/ffop-build
+~/ffop-build/FFOP/play_ffop.sh
 ```
 
 `ffop_build.py` checks the disc (the boot ELF's SHA-1), extracts what the build reads (`SLPS_255.45` and the nine sound
@@ -138,7 +139,7 @@ and played back) run too. The headless runs are checked by rendering their draw 
 | The game in a window (`-DFFOP_WINDOW=ON`), held to 60 frames a second | ✅ |
 | Releases: the launcher, the build kit, Windows and Linux downloads | ✅ |
 
-✅ works · 🔧 in progress
+✅ works
 
 The frame-buffer effects the code holds (the afterimage at 0x19AC78, the radial blur at 0x19AF00, the fades at 0x19B610,
 0x19BC40 and 0x19C190) have no caller in the ELF and run in none of the modes; nothing reads the frame buffer back.
@@ -157,9 +158,9 @@ disc IRX ──► BozoEngine tools/native_irx ───────────
    runtime/:   FFOP's overrides, frame boundary, sound modules ┘
 ```
 
-- The ELF is stripped. `recomp/ffop_symbols.txt` names its Sony library functions: BozoEngine's
-  `tools/symbolmap/bozo_symbolmap.py` matched them against executables that keep their symbols, and
-  `recomp/ffop_reviewed.txt` holds the names confirmed by reading the code.
+- The ELF is stripped. We used BozoEngine's [symbol matcher](https://github.com/TheBozos/BozoEngine/blob/v0.7.47/tools/symbolmap/bozo_symbolmap.py)
+  to identify Sony library functions in [the symbol map](recomp/ffop_symbols.txt). [The reviewed list](recomp/ffop_reviewed.txt)
+  contains the names we verified by reading the code.
 - `bozo-recomp` turns the game's code into C++. BozoEngine answers the named library functions natively.
 - The disc's sound modules (LIBSD, SDRDRV, MODHSYN, MODMSIN, STRADPCM, SKSOUND, SKHSYNTH, SKMSIN, SKSADPCM) are
   translated at build time and run on BozoEngine's compiled-library host.
@@ -184,7 +185,8 @@ To move to another release, change both in that file. To build on a local engine
 ## Requirements
 
 - Linux (developed on Arch) or Windows (MSYS2 UCRT64's GCC)
-- CMake 3.21+, Ninja, GCC or Clang with C++20, Python 3, and bsdtar (libarchive) to extract the disc
+- CMake 3.21+, Ninja, GCC or Clang with C++20, and Python 3
+- On Linux, install the [development libraries listed above](#for-players). Only the manual extraction script needs `bsdtar` from libarchive.
 - On Windows, GCC only: Clang's `__builtin_longjmp` on Win64 breaks the engine's stops (`cmake/mingw-cross.cmake`)
 - Your own copy of `SLPS-25545` as a disc image (the extracted ELF is checked against the hash above)
 
